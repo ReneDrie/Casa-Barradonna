@@ -1,3 +1,77 @@
 ---
-return Astro.redirect('/en/', 302);
+// Temporary holding page while the site is being built. The full site stays reachable at /en/ and /nl/.
+import '../styles/global.css';
+import '../styles/tile-theme.css';
+
+const isLive = import.meta.env.PUBLIC_SITE_LIVE === 'true';
+const analyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN;
+const title = 'Casa Barradonna · Binnenkort online';
+const description = 'De website van Casa Barradonna is binnenkort online.';
+const email = 'info@casabarradonna.com';
 ---
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eee6d6" />
+    <meta name="description" content={description} />
+    {!isLive && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href="/brand/tile-favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <main class="coming-soon">
+      <div class="coming-soon-inner">
+        <img class="coming-soon-logo" src="/brand/casa-barradonna-tiles-transparent.webp" alt="Casa Barradonna" width="956" height="357" fetchpriority="high" />
+        <p class="eyebrow">Binnenkort online</p>
+        <h1>We leggen de laatste tegels.</h1>
+        <p class="body-large">Onze website is nog in de maak. Heb je nu al een vraag? We horen graag van je.</p>
+        <a class="button button-dark" href={`mailto:${email}`}>Neem contact op <span aria-hidden="true">↗</span></a>
+      </div>
+    </main>
+    {analyticsToken && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analyticsToken })}></script>}
+  </body>
+</html>
+
+<style>
+  .coming-soon {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 48px 24px;
+    position: relative;
+  }
+  .coming-soon::before,
+  .coming-soon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: url('/brand/tile-trim.svg') repeat-x center top / 160px 28px;
+  }
+  .coming-soon::before { top: 0; border-bottom: 1px solid rgba(115, 69, 35, .25); }
+  .coming-soon::after { bottom: 0; border-top: 1px solid rgba(115, 69, 35, .25); }
+  .coming-soon-inner {
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .coming-soon-logo {
+    width: min(340px, 80vw);
+    height: auto;
+    margin-bottom: 48px;
+    filter: drop-shadow(0 3px 3px rgba(49, 41, 30, .24));
+  }
+  .coming-soon .eyebrow { color: var(--terracotta); }
+  .coming-soon h1 {
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .coming-soon .body-large { margin: 24px 0 38px; }
+</style>

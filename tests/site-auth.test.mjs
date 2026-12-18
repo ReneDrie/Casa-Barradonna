@@ -11,11 +11,11 @@ const env = { SITE_USERNAME: 'casa', SITE_PASSWORD: 'tegels-2027' };
 const basic = (user, pass) => `Basic ${Buffer.from(`${user}:${pass}`, 'utf8').toString('base64')}`;
 const passed = new Response('page', { status: 200 });
 
-async function visit(path, { authorization, environment = env } = {}) {
+async function visit(path, { authorization, environment = env, origin = 'https://casabarradonna.com' } = {}) {
   const headers = authorization ? { authorization } : {};
   let reachedSite = false;
   const response = await onRequest({
-    request: new Request(`https://casabarradonna.com${path}`, { headers }),
+    request: new Request(`${origin}${path}`, { headers }),
     env: environment,
     next: async () => { reachedSite = true; return passed; },
   });
@@ -72,4 +72,25 @@ test('public path matching is exact, not a loose prefix', () => {
   assert.equal(isPublicPath('/branding-secret/'), false);
   assert.equal(isPublicPath('/images/'), false);
   assert.equal(isPublicPath('/index.html.bak'), false);
+});
+
+test('Let\'s Encrypt checks on the bare domain and www go to the Vimexx mail server', async () => {
+  for (const origin of ['http://casabarradonna.com', 'https://casabarradonna.com', 'http://www.casabarradonna.com']) {
+    const { response, reachedSite } = await visit('/.well-known/acme-challenge/AbC-123_xyz', { origin });
+    assert.equal(reachedSite, false, origin);
+    assert.equal(response.status, 302, origin);
+    assert.equal(response.headers.get('location'), 'http://mail.casabarradonna.com/.well-known/acme-challenge/AbC-123_xyz', origin);
+  }
+});
+
+test('the check redirect needs no password, and nothing else is redirected', async () => {
+  const { response } = await visit('/.well-known/acme-challenge/token', { environment: { SITE_PASSWORD: 'secret' } });
+  assert.equal(response.status, 302);
+  for (const path of ['/.well-known/acme-challenge/', '/.well-known/security.txt', '/en/.well-known/acme-challenge/token']) {
+    const { response: other } = await visit(path);
+    assert.notEqual(other.status, 302, path);
+  }
+  const { response: preview, reachedSite } = await visit('/.well-known/acme-challenge/token', { origin: 'https://casa-barradonna.pages.dev', environment: {} });
+  assert.ok(reachedSite);
+  assert.notEqual(preview.status, 302);
 });

@@ -52,9 +52,21 @@ function unauthorized(): Response {
   });
 }
 
+// Vimexx's Let's Encrypt plugin always puts the bare domain on the mail server's certificate and validates it
+// over HTTP. The bare domain points to Cloudflare Pages, so validation requests are sent on to Vimexx through
+// mail.casabarradonna.com, which serves the same challenge files. Let's Encrypt follows redirects.
+const acmeHosts = new Set(['casabarradonna.com', 'www.casabarradonna.com']);
+const acmePrefix = '/.well-known/acme-challenge/';
+const acmeTarget = 'http://mail.casabarradonna.com';
+
 export async function onRequest({ request, env, next }: Context): Promise<Response> {
+  const url = new URL(request.url);
+  if (acmeHosts.has(url.hostname) && url.pathname.startsWith(acmePrefix) && url.pathname.length > acmePrefix.length) {
+    return new Response(null, { status: 302, headers: { location: `${acmeTarget}${url.pathname}`, 'cache-control': 'no-store' } });
+  }
+
   const password = env.SITE_PASSWORD;
-  if (!password || isPublicPath(new URL(request.url).pathname)) return next();
+  if (!password || isPublicPath(url.pathname)) return next();
 
   const credentials = readCredentials(request.headers.get('authorization'));
   if (!credentials) return unauthorized();

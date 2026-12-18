@@ -60,7 +60,9 @@ The site is deliberately marked `noindex` and its generated `robots.txt` blocks 
 2. Redeploy. Visiting `/en/` or `/nl/` then shows the browser's login prompt.
 3. Share the username and password only with people reviewing the site. To change the password, update the secret and redeploy.
 
-Locally, `npm run dev` is not protected. To test the prompt, run `npm run build` and then `npx wrangler pages dev dist --binding SITE_PASSWORD=local-test`. At launch, delete the `SITE_PASSWORD` secret and redeploy, then remove the middleware.
+The same middleware also redirects Let's Encrypt validation requests (`/.well-known/acme-challenge/…`) on `casabarradonna.com` and `www` to `http://mail.casabarradonna.com`. Vimexx's certificate for the mail server always includes the bare domain and checks it over HTTP; without this redirect that check would reach Cloudflare and fail. Keep this redirect when the password protection is removed at launch.
+
+Locally, `npm run dev` is not protected. To test the prompt, run `npm run build` and then `npx wrangler pages dev dist --binding SITE_PASSWORD=local-test`. At launch, delete the `SITE_PASSWORD` secret and redeploy, then remove the password code from the middleware but keep the Let's Encrypt redirect.
 
 ### Analytics
 

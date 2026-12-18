@@ -27,6 +27,8 @@ const canonical = new URL(currentPath, baseUrl).toString();
 const enUrl = locale === 'en' ? canonical : alternatePath ? new URL(alternatePath, baseUrl).toString() : undefined;
 const nlUrl = locale === 'nl' ? canonical : alternatePath ? new URL(alternatePath, baseUrl).toString() : undefined;
 const isLive = import.meta.env.PUBLIC_SITE_LIVE === 'true';
+// Cookieless Cloudflare Web Analytics. Set the token only in the production build environment.
+const analyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN;
 ---
 <!doctype html>
 <html lang={locale}>
@@ -51,5 +53,6 @@ const isLive = import.meta.env.PUBLIC_SITE_LIVE === 'true';
     <SiteHeader locale={locale} pageKey={pageKey} alternatePath={alternatePath} />
     <main id="main-content"><slot /></main>
     <SiteFooter locale={locale} />
+    {analyticsToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analyticsToken })}></script>}
   </body>
 </html>

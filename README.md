@@ -52,6 +52,16 @@ Cloudflare Pages uses this repository with build command `npm run build` and out
 
 The site is deliberately marked `noindex` and its generated `robots.txt` blocks crawlers while `PUBLIC_SITE_LIVE=false`. Change this to `true` only after the real domain, content, photos, and required rental details have been approved. The sitemap and language alternates are generated with the build.
 
+### Analytics
+
+The site uses [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/), which sets no cookies and stores nothing in the browser, so no consent banner is needed. The beacon is added to every page only when `PUBLIC_CF_WEB_ANALYTICS_TOKEN` is set at build time. To set it up:
+
+1. In the Cloudflare dashboard, open **Web Analytics** (under Analytics & Logs), choose **Add a site**, enter the site's hostname, and copy the token from the JavaScript snippet. Do not use the Pages project's one-click Web Analytics toggle: it would also count preview deployments.
+2. In the Pages project, add `PUBLIC_CF_WEB_ANALYTICS_TOKEN` under **Settings → Variables and Secrets** for the **Production** environment only, then redeploy.
+3. When the real domain goes live, add it as a site in Web Analytics as well or replace the token, so traffic on the new hostname is reported.
+
+Keep the site free of other trackers and third-party embeds; see the cookieless rule in [ROADMAP.md](ROADMAP.md).
+
 ## Open booking requests
 
 The form is request-to-book, not instant booking. It sends one owner notification through Resend; the owners check the dates and reply personally. There is no online payment or automatic confirmation.
@@ -64,14 +74,24 @@ Before changing the flags to `true`:
 4. Create a Cloudflare Turnstile widget and set `PUBLIC_TURNSTILE_SITE_KEY` at build time and `TURNSTILE_SECRET_KEY` as a server secret.
 5. Set `PUBLIC_BOOKING_REQUESTS_ENABLED=true` at build time and `BOOKING_REQUESTS_ENABLED=true` on the Cloudflare Pages Function. Both switches must be enabled.
 6. Set `PUBLIC_FIRST_REQUEST_DATE` to the approved first date. The server uses the same value if it is configured there; otherwise it defaults to `2027-04-01`.
-7. When the Airbnb listing exists, add its **exported iCal URL** as the server-only `AIRBNB_ICAL_URL`. The availability endpoint exposes only `available`, `blocked`, or `unknown`, never calendar event details or the feed URL.
+7. Complete the central reservation integration and launch checks in the roadmap before enabling sales on the website, Airbnb, and Booking.com together. The existing server-only `AIRBNB_ICAL_URL` is an optional interim lookup, not the target integration. Expose only availability status to public visitors, never guest data or private feed URLs.
 8. Test a real request end to end using controlled test data, including delivery and a calendar conflict, before accepting guests.
 
-Airbnb calendar synchronisation is delayed and cannot be treated as a live reservation lock. The website labels availability as indicative. An imported website calendar can block Airbnb dates, but does not create an Airbnb booking. [Airbnb calendar documentation](https://www.airbnb.com/help/article/99).
+The existing Airbnb iCal lookup is only an indicative preview feature. The planned booking architecture connects the website, Airbnb, and Booking.com through one central PMS/channel manager with supported API connections. Multi-channel sales require verified shared inventory, reservation lifecycle handling, monitoring, and recovery tests. See the central reservations launch gate in [ROADMAP.md](ROADMAP.md). Calendar feeds alone do not meet that gate; [Airbnb documents a three-hour import cycle](https://www.airbnb.com/help/article/99).
+
+## Planned stay price calculation
+
+Before priced requests open, guests should be able to choose dates and guest count and see a full EUR breakdown on the request page in English or Dutch. Use the selected central booking system's quote API or booking engine, including applicable mandatory costs, discounts, taxes, and selected extras. A refundable security deposit is shown separately; an advance payment is part of the total. Prices for the direct website may follow different approved channel rules from Airbnb or Booking.com.
+
+The server must revalidate the quote and availability when a request is submitted, ask the guest to review changes, and save the reviewed breakdown with the enquiry and owner notification. A price quote does not reserve nights. Missing or expired pricing must never appear as a zero-price stay. Actual tariffs, fees, validity, and payment terms still require owner approval. See the P1 pricing section in [ROADMAP.md](ROADMAP.md) for implementation order and acceptance checks; this feature is not implemented yet.
 
 ## Future booking portal
 
-For the first launch, a shared owner inbox can handle requests. If the volume justifies a portal, build it as a separate authenticated application with a reservation database, statuses (`new`, `on hold`, `confirmed`, `declined`), an audit trail, and a calendar feed. Ricardo, Nancy, and the site manager would get individual logins. Guest information belongs there rather than in Sanity. A managed authentication service should handle login and account recovery; do not build custom passwords into the CMS. A channel manager is the better route if instant direct bookings and stronger Airbnb synchronisation become requirements.
+Use the selected PMS/channel manager as the central reservation calendar for the website, Airbnb, and Booking.com. Direct requests may initially be handled by the owners through that provider's dashboard, but confirmed reservations and manual blocks must all use its shared inventory. Sanity holds website content only.
+
+Provider selection and connection are P1 launch work in [the roadmap](ROADMAP.md). Verify supported API access, one-apartment mapping, direct reservation/hold creation, changes and cancellations, sync health, and recovery before opening simultaneous sales. [Booking.com Connectivity access requires partner onboarding](https://developers.booking.com/connectivity/docs); this project does not yet have a direct Booking.com integration. Neither an iCal feed nor a local database can guarantee atomic booking across external platforms.
+
+A custom authenticated owner portal can follow later if the provider dashboard is insufficient. It should use the provider's reservation API rather than maintain a second writable calendar. Monitoring and an outage procedure are required because [Booking.com also documents residual overbooking risks](https://developers.booking.com/connectivity/docs/con-faq-reservations-troubleshooting-overbookings).
 
 ## Artwork prompts
 

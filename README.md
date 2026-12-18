@@ -4,7 +4,7 @@ A bilingual Astro website for a future two-bedroom holiday apartment in Los AlcÃ
 
 See [the project roadmap](ROADMAP.md) for prioritized TODOs, launch requirements, and later improvements.
 
-**Temporary live preview:** [casa-barradonna.pages.dev](https://casa-barradonna.pages.dev/en/) Â· [Nederlands](https://casa-barradonna.pages.dev/nl/). Cloudflare Pages builds from the `main` branch of [ReneDrie/Casa-Barradonna](https://github.com/ReneDrie/Casa-Barradonna) on every push. Search indexing and booking requests are disabled for this preview.
+**Live site:** [casabarradonna.com](https://casabarradonna.com/) shows a Dutch coming soon page; the full site in progress is at [/en/](https://casabarradonna.com/en/) and [/nl/](https://casabarradonna.com/nl/). Cloudflare Pages builds from the `main` branch of [ReneDrie/Casa-Barradonna](https://github.com/ReneDrie/Casa-Barradonna) on every push; `casa-barradonna.pages.dev` serves the same build. Search indexing and booking requests are disabled until launch.
 
 ## Current preview
 
@@ -48,7 +48,7 @@ The five core URLs are defined in `src/lib/routes.ts` and should stay fixed. Edi
 
 ## Deploy the public site
 
-Cloudflare Pages uses this repository with build command `npm run build` and output directory `dist`. The `functions/api/` directory supplies the two booking endpoints. The temporary Pages URL is set as `PUBLIC_SITE_URL` in the build environment; replace it with `https://casabarradonna.com`, the main address; `www` redirects there. Cloudflare runs the domain's DNS and Vimexx stays the registrar and mail host; the steps are in [ROADMAP.md](ROADMAP.md) under "Hosting, search, and quality".
+Cloudflare Pages uses this repository with build command `npm run build` and output directory `dist`. The `functions/api/` directory supplies the two booking endpoints. `PUBLIC_SITE_URL` is set to `https://casabarradonna.com`, the main address, for production; `www` redirects there. Cloudflare runs the domain's DNS and Vimexx stays the registrar and mail host; the steps are in [ROADMAP.md](ROADMAP.md) under "Hosting, search, and quality".
 
 The site is deliberately marked `noindex` and its generated `robots.txt` blocks crawlers while `PUBLIC_SITE_LIVE=false`. Change this to `true` only after the real domain, content, photos, and required rental details have been approved. The sitemap and language alternates are generated with the build.
 

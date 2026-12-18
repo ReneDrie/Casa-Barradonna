@@ -56,9 +56,9 @@ The site is deliberately marked `noindex` and its generated `robots.txt` blocks 
 
 The site uses [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/), which sets no cookies and stores nothing in the browser, so no consent banner is needed. The beacon is added to every page only when `PUBLIC_CF_WEB_ANALYTICS_TOKEN` is set at build time. To set it up:
 
-1. In the Cloudflare dashboard, open **Web Analytics** (under Analytics & Logs), choose **Add a site**, enter the site's hostname, and copy the token from the JavaScript snippet. Do not use the Pages project's one-click Web Analytics toggle: it would also count preview deployments.
+1. In the Cloudflare dashboard, open **Web Analytics** (under Analytics & Logs), choose **Add a site**, enter the production domain (`casabarradonna.com`), and copy the token from the JavaScript snippet. Do not use the Pages project's one-click Web Analytics toggle: it would also count preview deployments.
 2. In the Pages project, add `PUBLIC_CF_WEB_ANALYTICS_TOKEN` under **Settings → Variables and Secrets** for the **Production** environment only, then redeploy.
-3. When the real domain goes live, add it as a site in Web Analytics as well or replace the token, so traffic on the new hostname is reported.
+3. No change is needed when the real domain goes live. The token also reports visits to `casa-barradonna.pages.dev`; it can take a few minutes for visits to appear. Use the hostname filter in the dashboard to separate preview traffic from traffic on the real domain.
 
 Keep the site free of other trackers and third-party embeds; see the cookieless rule in [ROADMAP.md](ROADMAP.md).
 

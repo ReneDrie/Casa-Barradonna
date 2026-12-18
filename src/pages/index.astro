@@ -27,7 +27,7 @@ const email = 'info@casabarradonna.com';
         <p class="eyebrow">Binnenkort online</p>
         <h1>We leggen de laatste tegels.</h1>
         <p class="body-large">Onze website is nog in de maak. Heb je nu al een vraag?<br />We horen graag van je.</p>
-        <a class="button button-dark" href={`mailto:${email}`}>Neem contact op <span aria-hidden="true">↗</span></a>
+        <a class="button button-dark" href={`mailto:${email}`}>Neem contact op <svg class="button-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" /></svg></a>
       </div>
     </main>
     {analyticsToken && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analyticsToken })}></script>}
@@ -73,5 +73,6 @@ const email = 'info@casabarradonna.com';
     color: var(--ink);
     text-wrap: balance;
   }
+  .button-arrow { flex: 0 0 auto; width: 16px; height: 16px; }
   .coming-soon .body-large { margin: 24px 0 38px; text-wrap: balance; }
 </style>

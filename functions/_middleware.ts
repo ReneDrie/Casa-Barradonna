@@ -1,0 +1,66 @@
+// Password-protects the site while it is being built. The coming soon page at the root and the files it
+// loads stay public; every other path asks for SITE_USERNAME and SITE_PASSWORD with HTTP Basic Auth.
+// Protection is on only when SITE_PASSWORD is set, so local builds and the eventual launch need no code change.
+
+interface Env { SITE_USERNAME?: string; SITE_PASSWORD?: string }
+interface Context { request: Request; env: Env; next: () => Promise<Response> }
+
+const publicPaths = new Set(['/', '/index.html', '/robots.txt', '/images/development-evening-pool.webp']);
+const publicPrefixes = ['/_astro/', '/brand/'];
+
+export function isPublicPath(pathname: string): boolean {
+  return publicPaths.has(pathname) || publicPrefixes.some((prefix) => pathname.startsWith(prefix));
+}
+
+function readCredentials(header: string | null): { username: string; password: string } | null {
+  const match = header?.match(/^Basic\s+([A-Za-z0-9+/=]+)$/i);
+  if (!match) return null;
+  try {
+    const bytes = Uint8Array.from(atob(match[1]), (char) => char.charCodeAt(0));
+    const decoded = new TextDecoder().decode(bytes);
+    const separator = decoded.indexOf(':');
+    if (separator < 0) return null;
+    return { username: decoded.slice(0, separator), password: decoded.slice(separator + 1) };
+  } catch {
+    return null;
+  }
+}
+
+// Compares SHA-256 digests in constant time, so response timing reveals nothing about the secret.
+async function safeEqual(a: string, b: string): Promise<boolean> {
+  const encoder = new TextEncoder();
+  const [hashA, hashB] = await Promise.all([
+    crypto.subtle.digest('SHA-256', encoder.encode(a)),
+    crypto.subtle.digest('SHA-256', encoder.encode(b)),
+  ]);
+  const viewA = new Uint8Array(hashA);
+  const viewB = new Uint8Array(hashB);
+  let difference = 0;
+  for (let i = 0; i < viewA.length; i++) difference |= viewA[i] ^ viewB[i];
+  return difference === 0;
+}
+
+function unauthorized(): Response {
+  return new Response('Deze pagina is nog niet openbaar. / This page is not public yet.', {
+    status: 401,
+    headers: {
+      'www-authenticate': 'Basic realm="Casa Barradonna preview", charset="UTF-8"',
+      'content-type': 'text/plain; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-robots-tag': 'noindex, nofollow',
+    },
+  });
+}
+
+export async function onRequest({ request, env, next }: Context): Promise<Response> {
+  const password = env.SITE_PASSWORD;
+  if (!password || isPublicPath(new URL(request.url).pathname)) return next();
+
+  const credentials = readCredentials(request.headers.get('authorization'));
+  if (!credentials) return unauthorized();
+  const [userMatches, passwordMatches] = await Promise.all([
+    safeEqual(credentials.username, env.SITE_USERNAME || 'casa'),
+    safeEqual(credentials.password, password),
+  ]);
+  return userMatches && passwordMatches ? next() : unauthorized();
+}

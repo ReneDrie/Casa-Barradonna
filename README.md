@@ -24,7 +24,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Open `http://localhost:4321/en/` or `/nl/`. Run `npm run check`, `npm run build`, and `npm run test:booking` before a release.
+Open `http://localhost:4321/en/` or `/nl/`. Run `npm run check`, `npm run build`, `npm run test:booking`, and `npm run test:auth` before a release.
 
 ## Component structure
 
@@ -51,6 +51,16 @@ The five core URLs are defined in `src/lib/routes.ts` and should stay fixed. Edi
 Cloudflare Pages uses this repository with build command `npm run build` and output directory `dist`. The `functions/api/` directory supplies the two booking endpoints. `PUBLIC_SITE_URL` is set to `https://casabarradonna.com`, the main address, for production; `www` redirects there. Cloudflare runs the domain's DNS and Vimexx stays the registrar and mail host; the steps are in [ROADMAP.md](ROADMAP.md) under "Hosting, search, and quality".
 
 The site is deliberately marked `noindex` and its generated `robots.txt` blocks crawlers while `PUBLIC_SITE_LIVE=false`. Change this to `true` only after the real domain, content, photos, and required rental details have been approved. The sitemap and language alternates are generated with the build.
+
+### Password protection while building
+
+[`functions/_middleware.ts`](functions/_middleware.ts) asks for a username and password with HTTP Basic Auth on every path except the coming soon page at `/` and the files it loads (`/_astro/`, `/brand/`, its background photo and `robots.txt`). It runs on `casabarradonna.com`, `casa-barradonna.pages.dev` and preview deployments alike. Protection is on only when `SITE_PASSWORD` is set:
+
+1. In the Pages project, open **Settings → Variables and Secrets** and add `SITE_PASSWORD` as a **Secret** for Production and Preview. Optionally add `SITE_USERNAME`; it defaults to `casa`.
+2. Redeploy. Visiting `/en/` or `/nl/` then shows the browser's login prompt.
+3. Share the username and password only with people reviewing the site. To change the password, update the secret and redeploy.
+
+Locally, `npm run dev` is not protected. To test the prompt, run `npm run build` and then `npx wrangler pages dev dist --binding SITE_PASSWORD=local-test`. At launch, delete the `SITE_PASSWORD` secret and redeploy, then remove the middleware.
 
 ### Analytics
 

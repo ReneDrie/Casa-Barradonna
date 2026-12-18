@@ -11,7 +11,8 @@
     "studio:build": "sanity build studio-dist -y",
     "studio:deploy": "sanity deploy",
     "cms:seed:export": "node scripts/export-sanity-seed.mjs",
-    "test:booking": "node --test tests/booking.test.mjs"
+    "test:booking": "node --test tests/booking.test.mjs",
+    "test:auth": "node --test tests/site-auth.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.0.0",

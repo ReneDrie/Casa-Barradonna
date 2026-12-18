@@ -26,7 +26,7 @@ const email = 'info@casabarradonna.com';
         <img class="coming-soon-logo" src="/brand/casa-barradonna-tiles-transparent.webp" alt="Casa Barradonna" width="956" height="357" fetchpriority="high" />
         <p class="eyebrow">Binnenkort online</p>
         <h1>We leggen de laatste tegels.</h1>
-        <p class="body-large">Onze website is nog in de maak. Heb je nu al een vraag? We horen graag van je.</p>
+        <p class="body-large">Onze website is nog in de maak. Heb je nu al een vraag?<br />We horen graag van je.</p>
         <a class="button button-dark" href={`mailto:${email}`}>Neem contact op <span aria-hidden="true">↗</span></a>
       </div>
     </main>
@@ -73,5 +73,5 @@ const email = 'info@casabarradonna.com';
     color: var(--ink);
     text-wrap: balance;
   }
-  .coming-soon .body-large { margin: 24px 0 38px; }
+  .coming-soon .body-large { margin: 24px 0 38px; text-wrap: balance; }
 </style>

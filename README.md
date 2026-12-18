@@ -48,7 +48,7 @@ The five core URLs are defined in `src/lib/routes.ts` and should stay fixed. Edi
 
 ## Deploy the public site
 
-Cloudflare Pages uses this repository with build command `npm run build` and output directory `dist`. The `functions/api/` directory supplies the two booking endpoints. The temporary Pages URL is set as `PUBLIC_SITE_URL` in the build environment; replace it with the real domain before launch.
+Cloudflare Pages uses this repository with build command `npm run build` and output directory `dist`. The `functions/api/` directory supplies the two booking endpoints. The temporary Pages URL is set as `PUBLIC_SITE_URL` in the build environment; replace it with `https://www.casabarradonna.com` once the domain is connected. Cloudflare runs the domain's DNS and Vimexx stays the registrar and mail host; the steps are in [ROADMAP.md](ROADMAP.md) under "Hosting, search, and quality".
 
 The site is deliberately marked `noindex` and its generated `robots.txt` blocks crawlers while `PUBLIC_SITE_LIVE=false`. Change this to `true` only after the real domain, content, photos, and required rental details have been approved. The sitemap and language alternates are generated with the build.
 

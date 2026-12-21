@@ -21,6 +21,12 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title('Content')
     .items([
+      S.listItem()
+        .id('site-settings')
+        .title('Site settings')
+        .schemaType('siteSettings')
+        .child(S.document().schemaType('siteSettings').documentId('siteSettings').title('Site settings')),
+      S.divider(),
       ...languages.map(({ id, title }) =>
         S.listItem()
           .id(`pages-${id}`)

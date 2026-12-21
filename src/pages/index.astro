@@ -1,7 +1,13 @@
 ---
-// Temporary holding page while the site is being built. The full site stays reachable at /en/ and /nl/.
+// The root address. While "Toon Binnenkort online-pagina" is on in Sanity's Site settings, it shows the holding page;
+// the full site stays reachable at /en/ and /nl/. When it is off, functions/_middleware.ts sees the marker below and
+// redirects to /nl/ or /en/ by the browser's language; this page itself is only the fallback when no middleware runs.
 import '../styles/global.css';
 import '../styles/tile-theme.css';
+import { getSiteSettings } from '../lib/sanity';
+
+const rootRedirectMarker = 'language-redirect'; // also in functions/_middleware.ts
+const { comingSoon } = await getSiteSettings();
 
 const isLive = import.meta.env.PUBLIC_SITE_LIVE === 'true';
 const analyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN;
@@ -10,7 +16,31 @@ const description = 'De website van Casa Barradonna is binnenkort online.';
 const email = 'info@casabarradonna.com';
 const instagram = 'https://www.instagram.com/casabarradonna/';
 ---
-<!doctype html>
+{!comingSoon ? (
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="casa-root" content={rootRedirectMarker} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content="0; url=/nl/" />
+    <link rel="icon" type="image/svg+xml" href="/brand/tile-favicon.svg" />
+    <title>Casa Barradonna</title>
+    <script is:inline>
+      // Fallback for hosts without the middleware: English browsers go to /en/, everyone else to /nl/.
+      var langs = navigator.languages || [navigator.language || ''];
+      for (var i = 0; i < langs.length; i++) {
+        var lang = String(langs[i]).toLowerCase();
+        if (lang.indexOf('nl') === 0) break;
+        if (lang.indexOf('en') === 0) { location.replace('/en/'); break; }
+      }
+    </script>
+  </head>
+  <body>
+    <p><a href="/nl/">Casa Barradonna (Nederlands)</a> · <a href="/en/">Casa Barradonna (English)</a></p>
+  </body>
+</html>
+) : (
 <html lang="nl">
   <head>
     <meta charset="UTF-8" />
@@ -40,6 +70,7 @@ const instagram = 'https://www.instagram.com/casabarradonna/';
     {analyticsToken && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analyticsToken })}></script>}
   </body>
 </html>
+)}
 
 <style>
   .coming-soon {

@@ -48,3 +48,17 @@ export async function getPage(locale: Locale, pageKey: string): Promise<PageCont
   if (isCorePage) return seedPage(locale, pageKey as PageKey);
   throw new Error(`Missing CMS page: ${locale}/${pageKey}`);
 }
+
+export interface SiteSettings { comingSoon: boolean }
+
+// The root page shows "Binnenkort online" unless an editor has published the switch as off. Without a CMS, or
+// before the settings document exists, the holding page stays: switching it off is always a deliberate step.
+export async function getSiteSettings(): Promise<SiteSettings> {
+  if (!projectId) return { comingSoon: true };
+  const url = new URL(`https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}`);
+  url.searchParams.set('query', '*[_id == "siteSettings"][0]{comingSoon}');
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error(`Sanity settings request failed: ${response.status}`);
+  const { result } = await response.json() as { result?: { comingSoon?: boolean } | null };
+  return { comingSoon: result?.comingSoon !== false };
+}

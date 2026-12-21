@@ -36,4 +36,16 @@ const page = defineType({
   preview: { select: { title: 'title', locale: 'locale', pageKey: 'pageKey' }, prepare: ({ title, locale, pageKey }) => ({ title, subtitle: `${locale?.toUpperCase() || '—'} · ${pageKey || 'page'}` }) },
 });
 
-export const schemaTypes = [page, hero, facts, intro, imageText, featureGrid, gallery, floorPlan, quote, faq, callout, bookingForm];
+// One settings document for the whole site, with the fixed ID `siteSettings` (no dot, so the site can read it).
+const siteSettings = defineType({
+  name: 'siteSettings', title: 'Site settings', type: 'document',
+  fields: [
+    defineField({
+      name: 'comingSoon', title: 'Toon "Binnenkort online"-pagina', type: 'boolean', initialValue: true,
+      description: 'Aan: casabarradonna.com toont de pagina "Binnenkort online". Uit: bezoekers gaan naar de Nederlandse of Engelse website, afhankelijk van de taal van hun browser (standaard Nederlands). Na Publish duurt het 1 tot 2 minuten. Het wachtwoord en de vindbaarheid in Google veranderen hier niet door.',
+    }),
+  ],
+  preview: { select: { comingSoon: 'comingSoon' }, prepare: ({ comingSoon }) => ({ title: 'Site settings', subtitle: comingSoon === false ? 'Binnenkort online: uit' : 'Binnenkort online: aan' }) },
+});
+
+export const schemaTypes = [siteSettings, page, hero, facts, intro, imageText, featureGrid, gallery, floorPlan, quote, faq, callout, bookingForm];

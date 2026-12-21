@@ -17,6 +17,11 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     // New pages always start with a language: replace the plain page template with one per language.
-    templates: (previous) => [...previous.filter((template) => template.id !== 'page'), ...pageTemplates],
+    templates: (previous) => [...previous.filter((template) => !['page', 'siteSettings'].includes(template.id)), ...pageTemplates],
+  },
+  document: {
+    // Site settings is a single document: it can be published or reverted, never duplicated, unpublished or deleted.
+    actions: (previous, { schemaType }) =>
+      schemaType === 'siteSettings' ? previous.filter(({ action }) => ['publish', 'discardChanges', 'restore'].includes(action ?? '')) : previous,
   },
 });

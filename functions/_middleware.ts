@@ -59,11 +59,43 @@ const acmeHosts = new Set(['casabarradonna.com', 'www.casabarradonna.com']);
 const acmePrefix = '/.well-known/acme-challenge/';
 const acmeTarget = 'http://mail.casabarradonna.com';
 
+// When "Toon Binnenkort online-pagina" is switched off in Sanity, the build writes a root page carrying this marker
+// (src/pages/index.astro). Visitors to the root are then sent to the site in their browser's language.
+const rootPaths = new Set(['/', '/index.html']);
+const rootRedirectMarker = '<meta name="casa-root" content="language-redirect">';
+
+/** English when the browser prefers English over Dutch; Dutch otherwise, including when it names neither. */
+export function preferredLocale(acceptLanguage: string | null): 'en' | 'nl' {
+  const ranked = (acceptLanguage || '')
+    .split(',')
+    .map((part, index) => {
+      const [tag, ...params] = part.trim().toLowerCase().split(';');
+      const q = params.map((param) => param.trim()).find((param) => param.startsWith('q='));
+      const quality = q ? Number(q.slice(2)) : 1;
+      return { language: tag.split('-')[0], quality: Number.isFinite(quality) ? quality : 0, index };
+    })
+    .filter(({ language, quality }) => (language === 'en' || language === 'nl') && quality > 0)
+    .sort((a, b) => b.quality - a.quality || a.index - b.index);
+  return ranked[0]?.language === 'en' ? 'en' : 'nl';
+}
+
+async function languageRedirect(request: Request, url: URL, next: () => Promise<Response>): Promise<Response> {
+  const response = await next();
+  if (!response.ok || !(response.headers.get('content-type') || 'text/html').includes('text/html')) return response;
+  if (!(await response.clone().text()).includes(rootRedirectMarker)) return response;
+  const locale = preferredLocale(request.headers.get('accept-language'));
+  return new Response(null, {
+    status: 302,
+    headers: { location: `/${locale}/${url.search}`, vary: 'Accept-Language', 'cache-control': 'no-store' },
+  });
+}
+
 export async function onRequest({ request, env, next }: Context): Promise<Response> {
   const url = new URL(request.url);
   if (acmeHosts.has(url.hostname) && url.pathname.startsWith(acmePrefix) && url.pathname.length > acmePrefix.length) {
     return new Response(null, { status: 302, headers: { location: `${acmeTarget}${url.pathname}`, 'cache-control': 'no-store' } });
   }
+  if (rootPaths.has(url.pathname) && request.method === 'GET') return languageRedirect(request, url, next);
 
   const password = env.SITE_PASSWORD;
   if (!password || isPublicPath(url.pathname)) return next();

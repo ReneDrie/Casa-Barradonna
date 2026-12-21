@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": ["astro/client"]
   },
-  "include": ["src/**/*", "functions/**/*", "studio/schemaTypes/**/*", "sanity.config.ts"],
+  "include": ["src/**/*", "functions/**/*", "studio/schemaTypes/**/*", "studio/structure.ts", "sanity.config.ts"],
   "exclude": ["dist", "studio-dist", "node_modules", ".astro"]
 }

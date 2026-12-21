@@ -31,7 +31,7 @@ The [Casa La Marena listing](https://www.madecostablanca.com/vakantiehuis/casa-l
 
 - [x] **Owner/client — Create the Sanity project.** Project `b5rbq1la` has a public `production` dataset, and its ID is in the local configuration template.
 - [ ] **Owner/client — Set up editor access.** Give each editor an individual login and the access needed for content updates.
-- [ ] **Developer — Import the prepared seed into an empty dataset.** Import once, then review every page in Studio. Avoid reimporting over editorial changes.
+- [x] **Developer — Import the prepared seed into an empty dataset.** Done: the ten pages were imported on 13 October 2026, but with dotted IDs (`page.en.home`) that the public API hides, so the site kept using its local seed. On 21 December 2026 they were copied, including the photos uploaded in Studio, to dashed IDs (`page-en-home`), checked against the originals through the public API, and the old documents deleted; a full dataset export was taken first. A local build now shows the Sanity photos on the home and apartment pages. Avoid reimporting over editorial changes.
 - [ ] **Developer — Connect publishing to deployment.** Add the Sanity publish webhook and Cloudflare Pages Deploy Hook. Verify that an edit in either language reaches the public site after a successful rebuild.
 - [ ] **Developer + editors — Test the editing workflow.** Change text, image, FAQ, and a reusable section; publish and check desktop/mobile output. Write a short editor guide covering paired EN/NL pages, image credits, and safe publishing.
 - [ ] **Developer — Decide on editorial preview.** Add a protected preview or staging view if editors need to review unpublished pages before publishing; keep draft content out of public static builds.

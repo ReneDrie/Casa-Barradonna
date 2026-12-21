@@ -22,7 +22,8 @@ function withArrayKeys(section, sectionIndex, sections) {
 const documents = locales.flatMap((locale) => keys.map((pageKey) => {
   const page = seedPage(locale, pageKey);
   return {
-    _id: `page.${locale}.${pageKey}`,
+    // No dots in IDs: Sanity hides documents whose ID contains a dot from unauthenticated reads, even in a public dataset.
+    _id: `page-${locale}-${pageKey}`,
     _type: 'page',
     ...page,
     sections: page.sections.map(withArrayKeys),

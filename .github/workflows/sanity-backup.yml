@@ -8,7 +8,9 @@
 # content is public anyway (the site reads it without a token).
 #
 # Needs the repository secret SANITY_BACKUP_TOKEN: a Sanity API token with the
-# Viewer role. Restore steps are in README.md, "Sanity backup".
+# Viewer role. The export runs through scripts/backup-sanity.mjs, because the
+# Sanity CLI's own export needs more rights than Viewer. Restore steps are in
+# README.md, "Sanity backup".
 name: Sanity backup
 
 on:
@@ -46,7 +48,7 @@ jobs:
             exit 1
           fi
           backup="$RUNNER_TEMP/production.tar.gz"
-          npx sanity dataset export production "$backup" --no-drafts --overwrite
+          node scripts/backup-sanity.mjs "$backup"
 
           # Refuse to replace the last good backup with an empty or broken one.
           pages=$(tar -xzOf "$backup" --wildcards '*/data.ndjson' | grep -c '"_type":"page"' || true)

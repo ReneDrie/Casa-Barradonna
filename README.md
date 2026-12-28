@@ -46,6 +46,26 @@ To add a page block, add its data shape to `Section`, its Sanity schema, a compo
 
 The five core URLs are defined in `src/lib/routes.ts` and should stay fixed. Editors can create new pages by choosing a new stable `pageKey` and a unique slug in each language. Use the same `pageKey` for the English and Dutch versions so the language switch links them. New pages are generated on the next build. Links to new pages can be added through CMS call-to-action fields; adding them to the main navigation requires a code change.
 
+### Sanity backup
+
+Every Monday at 03:00 UTC the GitHub Action `.github/workflows/sanity-backup.yml` exports the published content of `production` (pages, site settings and photos) and stores it as `production.tar.gz` on the branch `sanity-backups`. That branch holds one commit with only the latest backup: each run replaces it with a force push, and the commit date shows when the last backup succeeded. Start a backup by hand under **Actions → Sanity backup → Run workflow**.
+
+- **Drafts are left out on purpose.** This repository is public, and published content is public anyway because the site reads it without a token. The workflow fails rather than commit an export that contains drafts, and it keeps the previous backup if the export contains no pages.
+- **Token:** the repository secret `SANITY_BACKUP_TOKEN` is a Sanity API token with the **Viewer** role (sanity.io/manage → project → API → Tokens, named "GitHub backup"). If it leaks, delete it in Sanity, create a new one and update the secret.
+- **When a run fails** GitHub emails whoever last changed the workflow's schedule. In a public repository GitHub disables scheduled workflows after 60 days without repository activity and emails a warning first; re-enable it under **Actions** if that happens.
+- **Not covered:** unpublished drafts, document history, the mailbox and the Cloudflare settings.
+
+To restore, download the backup and import it into a new dataset first, to check it:
+
+```bash
+git fetch origin sanity-backups
+git show origin/sanity-backups:production.tar.gz > production.tar.gz
+npx sanity dataset create restore-check --visibility private
+npx sanity dataset import production.tar.gz restore-check
+```
+
+Then, only if production itself needs it: `npx sanity dataset import production.tar.gz production --missing` adds documents that were deleted, and `--replace` instead of `--missing` also overwrites documents with the backed-up version, which discards edits made since the backup. Documents created after the backup are kept either way. Delete the check dataset afterwards with `npx sanity dataset delete restore-check`.
+
 ## Deploy the public site
 
 Cloudflare Pages uses this repository with build command `npm run build` and output directory `dist`. The `functions/api/` directory supplies the two booking endpoints. `PUBLIC_SITE_URL` is set to `https://casabarradonna.com`, the main address, for production; `www` redirects there. Cloudflare runs the domain's DNS and Vimexx stays the registrar and mail host; the steps are in [ROADMAP.md](ROADMAP.md) under "Hosting, search, and quality".

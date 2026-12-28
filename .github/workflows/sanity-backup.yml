@@ -1,0 +1,83 @@
+# Weekly backup of the published Sanity content (pages, settings and photos).
+#
+# The backup lives on the branch `sanity-backups` of this repository. That branch
+# holds a single commit with only the latest backup: each run replaces it with a
+# force push. The commit date shows when the last backup succeeded.
+#
+# Drafts are left out on purpose: this repository is public, and the published
+# content is public anyway (the site reads it without a token).
+#
+# Needs the repository secret SANITY_BACKUP_TOKEN: a Sanity API token with the
+# Viewer role. Restore steps are in README.md, "Sanity backup".
+name: Sanity backup
+
+on:
+  schedule:
+    - cron: '0 3 * * 1' # Mondays 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sanity-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Export the published content
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_BACKUP_TOKEN }}
+        run: |
+          if [ -z "$SANITY_AUTH_TOKEN" ]; then
+            echo "::error::The repository secret SANITY_BACKUP_TOKEN is missing"
+            exit 1
+          fi
+          backup="$RUNNER_TEMP/production.tar.gz"
+          npx sanity dataset export production "$backup" --no-drafts --overwrite
+
+          # Refuse to replace the last good backup with an empty or broken one.
+          pages=$(tar -xzOf "$backup" --wildcards '*/data.ndjson' | grep -c '"_type":"page"' || true)
+          if [ "$pages" -lt 1 ]; then
+            echo "::error::The export contains no pages; keeping the previous backup"
+            exit 1
+          fi
+          drafts=$(tar -xzOf "$backup" --wildcards '*/data.ndjson' | grep -c '"_id":"drafts\.' || true)
+          if [ "$drafts" -gt 0 ]; then
+            echo "::error::The export contains drafts; it must not be published in this public repository"
+            exit 1
+          fi
+          echo "Exported $pages pages, $(du -h "$backup" | cut -f1)"
+
+      - name: Replace the backup branch
+        run: |
+          git switch --orphan sanity-backups
+          git clean -fdxq
+          mv "$RUNNER_TEMP/production.tar.gz" production.tar.gz
+          cat > README.md <<NOTE
+          # Sanity backup
+
+          Latest weekly backup of the published Sanity content (dataset \`production\`),
+          made on $(date -u '+%Y-%m-%d %H:%M UTC') by the workflow
+          \`.github/workflows/sanity-backup.yml\` on \`main\`.
+
+          This branch only ever holds the latest backup. How to restore it is
+          described in README.md on \`main\`, section "Sanity backup".
+          NOTE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add production.tar.gz README.md
+          git commit -q -m "Sanity backup $(date -u +%F) [skip ci]"
+          git push --force origin sanity-backups
